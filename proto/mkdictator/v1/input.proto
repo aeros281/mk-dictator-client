@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package mkdictator.v1;
+
+// One binary WebSocket message from client to server. Events run in order.
+message ClientPacket {
+  repeated Event events = 1;
+}
+
+message Event {
+  oneof kind {
+    PointerMove pointer_move = 1;
+    PointerButton pointer_button = 2;
+    Scroll scroll = 3;
+    Key key = 4;
+    Text text = 5;
+    ReleaseAll release_all = 6;
+    Ping ping = 7;
+  }
+}
+
+enum Action {
+  ACTION_UNSPECIFIED = 0;
+  ACTION_PRESS = 1;
+  ACTION_RELEASE = 2;
+  // Press immediately followed by release.
+  ACTION_CLICK = 3;
+}
+
+enum Button {
+  BUTTON_UNSPECIFIED = 0;
+  BUTTON_LEFT = 1;
+  BUTTON_RIGHT = 2;
+  BUTTON_MIDDLE = 3;
+  BUTTON_BACK = 4;
+  BUTTON_FORWARD = 5;
+}
+
+// Relative motion in pixels. +x is right, +y is down. Fractions accumulate.
+message PointerMove {
+  float dx = 1;
+  float dy = 2;
+}
+
+message PointerButton {
+  Button button = 1;
+  Action action = 2;
+  // Set by clients that send motion over UDP: the latest totals sent, so the
+  // pointer is in the right place even if those datagrams are late or lost.
+  MotionTotals motion = 3;
+}
+
+// In wheel notches; fractions allowed. +y scrolls down, +x scrolls right.
+message Scroll {
+  float dx = 1;
+  float dy = 2;
+  // Last event of a touchpad scroll (fingers lifted).
+  bool finish = 3;
+}
+
+message Key {
+  // Full USB HID usage, (page << 16) | id. Example: 0x00070004 is "A".
+  uint32 hid_usage = 1;
+  Action action = 2;
+}
+
+// Unicode text to type, from one character to a whole batch.
+message Text {
+  string text = 1;
+}
+
+// Releases every button and key this session holds.
+message ReleaseAll {}
+
+message Ping {
+  uint64 nonce = 1;
+}
+
+// One binary WebSocket message from server to client.
+message ServerPacket {
+  oneof kind {
+    Welcome welcome = 1;
+    Pong pong = 2;
+    Error error = 3;
+  }
+}
+
+// Always the first message on a connection.
+message Welcome {
+  uint32 protocol_version = 1;
+  fixed64 session_id = 2;
+  // 0 when UDP is disabled.
+  uint32 udp_port = 3;
+  // "windows" or "linux".
+  string platform = 4;
+}
+
+message Pong {
+  uint64 nonce = 1;
+}
+
+message Error {
+  string message = 1;
+}
+
+// Motion since the session began, not since the previous message.
+message MotionTotals {
+  // Starts at 1 and increases with every datagram.
+  uint64 seq = 1;
+  double total_x = 2;
+  double total_y = 3;
+}
+
+// One UDP datagram from client to server.
+message MotionDatagram {
+  fixed64 session_id = 1;
+  MotionTotals motion = 2;
+}

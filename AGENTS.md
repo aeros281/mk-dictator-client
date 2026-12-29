@@ -1,0 +1,40 @@
+# AGENTS.md
+
+A Flutter app that turns a phone into a touchpad and keyboard for a computer running the mk-dictator server (Rust, Windows and Linux/Wayland).
+
+**Status: empty app.** The Android project exists (`com.anhtran.mkdictator`), with no features yet. Discuss and settle the relevant [open questions](docs/OPEN_QUESTIONS.md) with the user before building features.
+
+## Server repository
+
+The server is in `../mk-dictator`. It is the source of truth for the protocol; if these docs disagree with it, the server wins.
+
+- `../mk-dictator/proto/mkdictator/v1/input.proto`: the schema
+- `../mk-dictator/docs/PROTOCOL.md`: protocol guide with Dart examples (untested)
+- `../mk-dictator/web/app.js`: a working client; reference for gestures and live typing
+
+Run it without touching the real mouse and keyboard (prints each event):
+
+```sh
+cd ../mk-dictator
+cargo run -- --dry-run
+```
+
+As of 2026-12-29 the URL and QR code output is on the server branch `feat/lan-url-qr-code`, not yet merged to `master`.
+
+## Rules
+
+- Low latency comes first. Never queue or delay pointer motion behind other work.
+- Gestures, sensitivity and scroll direction belong in this app. The server only knows moves, clicks, scrolls, keys and text.
+- Never leave a key or button held: release on gesture cancel, backgrounding and disconnect.
+- Never log or store typed text. It may contain passwords, and the connection is not encrypted.
+- Do not edit generated protobuf code or change the schema here. Schema changes start in the server; copy the file to `proto/` and run `dart run tool/check_proto.dart`.
+- Support foldable phones: never lock orientation or assume a fixed screen size, and keep the connection and typed text through a fold or unfold.
+
+## Docs
+
+- [Requirements](docs/REQUIREMENTS.md): what the user asked for, and what is only proposed
+- [Protocol for this client](docs/PROTOCOL.md): connection, events, pitfalls
+- [Proposed design](docs/DESIGN.md): structure, gestures, typing, testing
+- [Open questions](docs/OPEN_QUESTIONS.md): decisions needed before building features
+
+When a question is settled, move the decision into the relevant doc and remove it from the open list.
