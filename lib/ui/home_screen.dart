@@ -5,12 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../input/keyboard_controller.dart';
 import '../input/touchpad_recognizer.dart';
 import '../l10n/app_localizations.dart';
+import '../macros/macro_runner.dart';
+import '../macros/macro_store.dart';
 import '../remote/remote_client.dart';
 import '../remote/server_address.dart';
 import '../settings.dart';
 import 'connect_screen.dart';
 import 'control_layout.dart';
 import 'keyboard_panel.dart';
+import 'macros_panel.dart';
 import 'settings_sheet.dart';
 import 'touchpad_panel.dart';
 
@@ -21,6 +24,8 @@ class HomeScreen extends StatefulWidget {
     required this.settings,
     required this.keyboard,
     required this.touchpad,
+    required this.macros,
+    required this.macroRunner,
     required this.onConnect,
   });
 
@@ -28,6 +33,8 @@ class HomeScreen extends StatefulWidget {
   final Settings settings;
   final KeyboardController keyboard;
   final TouchpadRecognizer touchpad;
+  final MacroStore macros;
+  final MacroRunner macroRunner;
   final void Function(ServerAddress address) onConnect;
 
   @override
@@ -114,6 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
         arrangement: arrangement,
         touchpadLabel: l10n.touchpad,
         keyboardLabel: l10n.keyboard,
+        macrosLabel: l10n.macros,
         touchpad: TouchpadPanel(sink: widget.client, touchpad: widget.touchpad),
         keyboard: ListenableBuilder(
           listenable: widget.client,
@@ -121,6 +129,11 @@ class _HomeScreenState extends State<HomeScreen> {
             keyboard: widget.keyboard,
             platform: widget.client.platform,
           ),
+        ),
+        macros: MacrosPanel(
+          store: widget.macros,
+          runner: widget.macroRunner,
+          platform: () => widget.client.platform,
         ),
       ),
     );

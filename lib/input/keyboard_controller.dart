@@ -45,6 +45,10 @@ class KeyboardController extends ChangeNotifier {
     return sent;
   }
 
+  /// Clicks a media or brightness key. These do not type, so the modifiers and
+  /// the live text stay as they are.
+  bool tapSystemKey(int usage) => _sink.tapKey(usage);
+
   /// Enter in the live field, which starts a new line there too.
   void enter() {
     if (tapKey(Keys.enter)) resetLive();

@@ -2,14 +2,13 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:material_ui/material_ui.dart';
 
-/// How the touchpad and keyboard share the screen.
+/// How the touchpad, keyboard and macros share the screen.
 sealed class ControlArrangement {
   const ControlArrangement();
 
-  static const wideWidth = 600.0;
   static const _smallestPane = 200.0;
 
-  /// Chooses from the space available, never from the device type.
+  /// Tabs, so that the touchpad gets the whole screen, unless half-folded.
   ///
   /// [body] is the area below the app bar, in the same coordinates as
   /// [features].
@@ -20,7 +19,6 @@ sealed class ControlArrangement {
         continue;
       }
       final fold = feature.bounds;
-      final acrossHeight = fold.top <= body.top && fold.bottom >= body.bottom;
       final acrossWidth = fold.left <= body.left && fold.right >= body.right;
       // Half-folded like a small laptop. When flat, a crease that only runs
       // across the screen is no reason to stack the panes.
@@ -31,15 +29,8 @@ sealed class ControlArrangement {
           body.bottom - fold.bottom >= _smallestPane) {
         return Stacked(fold.top - body.top, fold.height);
       }
-      if (acrossHeight &&
-          fold.left - body.left >= _smallestPane &&
-          body.right - fold.right >= _smallestPane) {
-        return SideBySide(fold.left - body.left, fold.width);
-      }
     }
-    return body.width >= wideWidth
-        ? SideBySide(body.width / 2, 0)
-        : const Tabs();
+    return const Tabs();
   }
 }
 
@@ -47,14 +38,7 @@ class Tabs extends ControlArrangement {
   const Tabs();
 }
 
-/// Keyboard on the left, touchpad on the right.
-class SideBySide extends ControlArrangement {
-  const SideBySide(this.leftWidth, this.gap);
-  final double leftWidth;
-  final double gap;
-}
-
-/// Keyboard above the fold, touchpad below it.
+/// Keyboard or macros above the fold, touchpad below it.
 class Stacked extends ControlArrangement {
   const Stacked(this.topHeight, this.gap);
   final double topHeight;
@@ -69,6 +53,8 @@ class ControlLayout extends StatefulWidget {
     required this.keyboard,
     required this.touchpadLabel,
     required this.keyboardLabel,
+    required this.macros,
+    required this.macrosLabel,
   });
 
   final ControlArrangement arrangement;
@@ -76,20 +62,30 @@ class ControlLayout extends StatefulWidget {
   final Widget keyboard;
   final String touchpadLabel;
   final String keyboardLabel;
+  final Widget macros;
+  final String macrosLabel;
 
   @override
   State<ControlLayout> createState() => _ControlLayoutState();
 }
 
 class _ControlLayoutState extends State<ControlLayout>
-    with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 2, vsync: this);
+    with TickerProviderStateMixin {
+  static const _keyboardTab = 1;
+
+  /// Touchpad, keyboard, macros.
+  late final _tabs = TabController(length: 3, vsync: this);
+
+  /// Keyboard, macros: the half above the fold.
+  late final _upperTabs = TabController(length: 2, vsync: this);
 
   int _shownTab = 0;
+  int _shownUpperTab = 0;
 
   // Global keys move the panes between arrangements with their state.
   final _touchpadKey = GlobalKey();
   final _keyboardKey = GlobalKey();
+  final _macrosKey = GlobalKey();
   final _keyboardFocus = FocusNode(
     canRequestFocus: false,
     skipTraversal: true,
@@ -101,19 +97,30 @@ class _ControlLayoutState extends State<ControlLayout>
     super.initState();
     _tabs.addListener(() {
       if (_tabs.index == _shownTab) return;
-      if (_tabs.index == 0) FocusManager.instance.primaryFocus?.unfocus();
+      if (_tabs.index != _keyboardTab) _hidePhoneKeyboard();
       setState(() => _shownTab = _tabs.index);
     });
+    _upperTabs.addListener(() {
+      if (_upperTabs.index == _shownUpperTab) return;
+      if (_upperTabs.index != 0) _hidePhoneKeyboard();
+      setState(() => _shownUpperTab = _upperTabs.index);
+    });
   }
+
+  void _hidePhoneKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
 
   @override
   void didUpdateWidget(ControlLayout oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Folded while typing: keep showing what the user is typing into.
-    if (widget.arrangement is Tabs &&
-        oldWidget.arrangement is! Tabs &&
-        _keyboardFocus.hasFocus) {
-      _tabs.index = 1;
+    final wasTabs = oldWidget.arrangement is Tabs;
+    if (widget.arrangement is Tabs == wasTabs) return;
+    if (wasTabs) {
+      if (_tabs.index != 0) _upperTabs.index = _tabs.index - _keyboardTab;
+    } else if (_keyboardFocus.hasFocus) {
+      // Folded while typing: keep showing what the user is typing into.
+      _tabs.index = _keyboardTab;
+    } else if (_tabs.index != 0) {
+      _tabs.index = _keyboardTab + _upperTabs.index;
     }
   }
 
@@ -121,6 +128,7 @@ class _ControlLayoutState extends State<ControlLayout>
   void dispose() {
     _keyboardFocus.dispose();
     _tabs.dispose();
+    _upperTabs.dispose();
     super.dispose();
   }
 
@@ -132,6 +140,7 @@ class _ControlLayoutState extends State<ControlLayout>
       focusNode: _keyboardFocus,
       child: widget.keyboard,
     );
+    final macros = KeyedSubtree(key: _macrosKey, child: widget.macros);
     return switch (widget.arrangement) {
       Tabs() => Column(
         children: [
@@ -140,6 +149,7 @@ class _ControlLayoutState extends State<ControlLayout>
             tabs: [
               Tab(text: widget.touchpadLabel),
               Tab(text: widget.keyboardLabel),
+              Tab(text: widget.macrosLabel),
             ],
           ),
           Expanded(
@@ -150,20 +160,10 @@ class _ControlLayoutState extends State<ControlLayout>
               children: [
                 SafeArea(top: false, child: touchpad),
                 SafeArea(top: false, child: keyboard),
+                SafeArea(top: false, child: macros),
               ],
             ),
           ),
-        ],
-      ),
-      SideBySide(:final leftWidth, :final gap) => Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: leftWidth,
-            child: SafeArea(top: false, right: false, child: keyboard),
-          ),
-          SizedBox(width: gap),
-          Expanded(child: SafeArea(top: false, left: false, child: touchpad)),
         ],
       ),
       Stacked(:final topHeight, :final gap) => Column(
@@ -171,7 +171,28 @@ class _ControlLayoutState extends State<ControlLayout>
         children: [
           SizedBox(
             height: topHeight,
-            child: SafeArea(top: false, bottom: false, child: keyboard),
+            child: Column(
+              children: [
+                TabBar(
+                  controller: _upperTabs,
+                  tabs: [
+                    Tab(text: widget.keyboardLabel),
+                    Tab(text: widget.macrosLabel),
+                  ],
+                ),
+                Expanded(
+                  child: SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: IndexedStack(
+                      index: _upperTabs.index,
+                      sizing: StackFit.expand,
+                      children: [keyboard, macros],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           SizedBox(height: gap),
           Expanded(child: SafeArea(top: false, child: touchpad)),

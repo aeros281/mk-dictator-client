@@ -17,6 +17,8 @@ dart pub global activate protoc_plugin 25.1.0
 protoc --dart_out=lib/gen -I proto proto/mkdictator/v1/input.proto
 ```
 
+To update the macro icons, see `tool/build_icons.dart`.
+
 An emulator reaches a server on the same PC at `10.0.2.2`.
 
 ## Server repository
@@ -41,7 +43,7 @@ As of 2026-12-29 the URL and QR code output is on the server branch `feat/lan-ur
 - Low latency comes first. Never queue or delay pointer motion behind other work.
 - Gestures, sensitivity and scroll direction belong in this app. The server only knows moves, clicks, scrolls, keys and text.
 - Never leave a key or button held: release on gesture cancel, backgrounding and disconnect.
-- Never log or store typed text. It may contain passwords, and the connection is not encrypted.
+- Never log or store typed text. It may contain passwords, and the connection is not encrypted. Only macros, which the user writes to be saved, are stored; never log them.
 - Do not edit generated protobuf code or change the schema here. Schema changes start in the server; copy the file to `proto/` and run `dart run tool/check_proto.dart`.
 - Support foldable phones: never lock orientation or assume a fixed screen size, and keep the connection and typed text through a fold or unfold.
 

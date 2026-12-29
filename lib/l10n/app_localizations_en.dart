@@ -145,4 +145,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyDown => 'Down';
+
+  @override
+  String get keyPreviousTrack => 'Previous track';
+
+  @override
+  String get keyPlayPause => 'Play or pause';
+
+  @override
+  String get keyNextTrack => 'Next track';
+
+  @override
+  String get keyMute => 'Mute';
+
+  @override
+  String get keyVolumeDown => 'Volume down';
+
+  @override
+  String get keyVolumeUp => 'Volume up';
+
+  @override
+  String get keyBrightnessDown => 'Brightness down';
+
+  @override
+  String get keyBrightnessUp => 'Brightness up';
+
+  @override
+  String get macros => 'Macros';
+
+  @override
+  String get macrosHelp =>
+      'A macro sends several steps with one tap. Example: Ctrl + T, then “youtube.com”, then Enter opens YouTube in a new browser tab.';
+
+  @override
+  String get newMacro => 'New macro';
+
+  @override
+  String get editMacro => 'Edit macro';
+
+  @override
+  String editNamed(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get macroNotSent => 'The macro did not finish. Check the connection.';
+
+  @override
+  String get macroName => 'Name';
+
+  @override
+  String get macroNameMissing => 'Enter a name';
+
+  @override
+  String get macroIcon => 'Choose an icon';
+
+  @override
+  String get macroSteps => 'Steps';
+
+  @override
+  String get macroStepsMissing => 'Add at least one step';
+
+  @override
+  String get stepPress => 'Press a key';
+
+  @override
+  String get stepText => 'Type text';
+
+  @override
+  String get stepKey => 'Key';
+
+  @override
+  String get stepOneCharacter => 'One character';
+
+  @override
+  String get stepCharacter => 'Character';
+
+  @override
+  String get stepCharacterMissing => 'Enter one';
+
+  @override
+  String get stepCharacterNoKey => 'Not usable with Ctrl, Shift, Alt or Win';
+
+  @override
+  String get stepTextLabel => 'Text to type';
+
+  @override
+  String get stepTextMissing => 'Enter some text';
+
+  @override
+  String get stepRemove => 'Remove step';
+
+  @override
+  String get stepMove => 'Move step';
+
+  @override
+  String get macroPrivacy =>
+      'Macros are saved on this phone without encryption. Do not put passwords in them.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get macroDeleteQuestion => 'Delete this macro?';
+
+  @override
+  String get macroDiscardQuestion => 'Discard your changes?';
+
+  @override
+  String get iconSearch => 'Search icons, such as Netflix';
+
+  @override
+  String get iconLetter => 'First letter';
+
+  @override
+  String get iconGeneral => 'General';
+
+  @override
+  String get iconBrands => 'Brands';
+
+  @override
+  String get iconNone => 'No icons found';
+
+  @override
+  String get iconCredits =>
+      'Brand icons from Simple Icons and Bootstrap Icons. Logos are trademarks of their owners.';
 }

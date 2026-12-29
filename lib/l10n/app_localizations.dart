@@ -346,6 +346,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Down'**
   String get keyDown;
+
+  /// No description provided for @keyPreviousTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous track'**
+  String get keyPreviousTrack;
+
+  /// No description provided for @keyPlayPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Play or pause'**
+  String get keyPlayPause;
+
+  /// No description provided for @keyNextTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Next track'**
+  String get keyNextTrack;
+
+  /// No description provided for @keyMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get keyMute;
+
+  /// No description provided for @keyVolumeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume down'**
+  String get keyVolumeDown;
+
+  /// No description provided for @keyVolumeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume up'**
+  String get keyVolumeUp;
+
+  /// No description provided for @keyBrightnessDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness down'**
+  String get keyBrightnessDown;
+
+  /// No description provided for @keyBrightnessUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness up'**
+  String get keyBrightnessUp;
+
+  /// No description provided for @macros.
+  ///
+  /// In en, this message translates to:
+  /// **'Macros'**
+  String get macros;
+
+  /// No description provided for @macrosHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A macro sends several steps with one tap. Example: Ctrl + T, then “youtube.com”, then Enter opens YouTube in a new browser tab.'**
+  String get macrosHelp;
+
+  /// No description provided for @newMacro.
+  ///
+  /// In en, this message translates to:
+  /// **'New macro'**
+  String get newMacro;
+
+  /// No description provided for @editMacro.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit macro'**
+  String get editMacro;
+
+  /// No description provided for @editNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String editNamed(String name);
+
+  /// No description provided for @macroNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The macro did not finish. Check the connection.'**
+  String get macroNotSent;
+
+  /// No description provided for @macroName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get macroName;
+
+  /// No description provided for @macroNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get macroNameMissing;
+
+  /// No description provided for @macroIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an icon'**
+  String get macroIcon;
+
+  /// No description provided for @macroSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get macroSteps;
+
+  /// No description provided for @macroStepsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one step'**
+  String get macroStepsMissing;
+
+  /// No description provided for @stepPress.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a key'**
+  String get stepPress;
+
+  /// No description provided for @stepText.
+  ///
+  /// In en, this message translates to:
+  /// **'Type text'**
+  String get stepText;
+
+  /// No description provided for @stepKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get stepKey;
+
+  /// No description provided for @stepOneCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'One character'**
+  String get stepOneCharacter;
+
+  /// No description provided for @stepCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Character'**
+  String get stepCharacter;
+
+  /// No description provided for @stepCharacterMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter one'**
+  String get stepCharacterMissing;
+
+  /// No description provided for @stepCharacterNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Not usable with Ctrl, Shift, Alt or Win'**
+  String get stepCharacterNoKey;
+
+  /// No description provided for @stepTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text to type'**
+  String get stepTextLabel;
+
+  /// No description provided for @stepTextMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter some text'**
+  String get stepTextMissing;
+
+  /// No description provided for @stepRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove step'**
+  String get stepRemove;
+
+  /// No description provided for @stepMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move step'**
+  String get stepMove;
+
+  /// No description provided for @macroPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Macros are saved on this phone without encryption. Do not put passwords in them.'**
+  String get macroPrivacy;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @macroDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this macro?'**
+  String get macroDeleteQuestion;
+
+  /// No description provided for @macroDiscardQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get macroDiscardQuestion;
+
+  /// No description provided for @iconSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search icons, such as Netflix'**
+  String get iconSearch;
+
+  /// No description provided for @iconLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'First letter'**
+  String get iconLetter;
+
+  /// No description provided for @iconGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get iconGeneral;
+
+  /// No description provided for @iconBrands.
+  ///
+  /// In en, this message translates to:
+  /// **'Brands'**
+  String get iconBrands;
+
+  /// No description provided for @iconNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No icons found'**
+  String get iconNone;
+
+  /// No description provided for @iconCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand icons from Simple Icons and Bootstrap Icons. Logos are trademarks of their owners.'**
+  String get iconCredits;
 }
 
 class _AppLocalizationsDelegate

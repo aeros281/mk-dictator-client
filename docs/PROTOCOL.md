@@ -25,7 +25,7 @@ One **binary** WebSocket message is one `ClientPacket` with one or more events, 
 | --- | --- |
 | `PointerMove{dx, dy}` | Relative pixels, +x right, +y down; fractions accumulate |
 | `PointerButton{button, action, motion}` | `motion` is only for UDP clients |
-| `Scroll{dx, dy, finish}` | Wheel notches, +y down, +x right; `finish` when fingers lift |
+| `Scroll{dx, dy, finish}` | Wheel notches, +y down, +x right; `finish` when the scroll ends, after any glide |
 | `Key{hid_usage, action}` | Physical key, `(page << 16) \| id` |
 | `Text{text}` | Unicode; newline and tab become Enter and Tab |
 | `ReleaseAll` | Releases everything this client holds |
@@ -48,6 +48,7 @@ Flutter's `PhysicalKeyboardKey.usbHidUsage` uses the same numbers, so constants 
 | Enter, Esc | `0x70028`, `0x70029` | Home, End | `0x7004A`, `0x7004D` |
 | Backspace, Tab | `0x7002A`, `0x7002B` | Page Up, Page Down | `0x7004B`, `0x7004E` |
 | Space, Delete | `0x7002C`, `0x7004C` | F1 to F12 | `0x7003A` to `0x70045` |
+| Next, Previous, Play/Pause | `0xC00B5`, `0xC00B6`, `0xC00CD` | Brightness Up, Down | `0xC006F`, `0xC0070` |
 | Ctrl, Shift, Alt, Win (left) | `0x700E0` to `0x700E3` | Mute, Volume Up, Volume Down | `0xC00E2`, `0xC00E9`, `0xC00EA` |
 
 ## Limits and errors

@@ -3,7 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'remote/server_address.dart';
 
-/// Saved preferences. Typed text must never be added here.
+/// Saved preferences. Typed text must never be added here; macros, which the
+/// user writes to be saved, are in MacroStore.
 class Settings extends ChangeNotifier {
   Settings(this._prefs);
 

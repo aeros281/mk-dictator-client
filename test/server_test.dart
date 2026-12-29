@@ -7,6 +7,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mkdictator/input/input_sink.dart';
 import 'package:mkdictator/input/keys.dart';
+import 'package:mkdictator/input/touchpad_recognizer.dart';
+import 'package:mkdictator/macros/macro.dart';
+import 'package:mkdictator/macros/macro_runner.dart';
 import 'package:mkdictator/remote/remote_client.dart';
 import 'package:mkdictator/remote/server_address.dart';
 
@@ -100,6 +103,33 @@ void main() {
     await until(() => client.latency.value != null, 'pong');
   }, skip: skip);
 
+  test('a flick reaches the server as one steady scroll', () async {
+    await start();
+    client.connect(ServerAddress('127.0.0.1', port));
+    await connected();
+    final pad = TouchpadRecognizer(client);
+    Duration at(int frame) => Duration(milliseconds: frame * 16);
+    pad.down(1, 0, 0, at(0));
+    pad.down(2, 50, 0, at(0));
+    for (var i = 1; i <= 8; i++) {
+      pad.move(1, 0, i * 16, at(i));
+      pad.move(2, 50, i * 16, at(i));
+      await Future<void>.delayed(at(1));
+    }
+    pad.up(1, at(8));
+    pad.up(2, at(8));
+    await printed('finish: true');
+    final scrolls = output.where((l) => l.contains('Scroll')).toList();
+    expect(scrolls.where((l) => l.contains('finish: true')), hasLength(1));
+    expect(scrolls.last, contains('finish: true'));
+    final total = scrolls
+        .map(RegExp(r'dy: (-?[\d.]+)').firstMatch)
+        .nonNulls
+        .fold<double>(0, (sum, m) => sum + double.parse(m[1]!));
+    // 5.1 notches of finger movement, accelerated, then the glide.
+    expect(total, inInclusiveRange(-50, -30));
+  }, skip: skip);
+
   test('falls back to the WebSocket when the server has no UDP', () async {
     await start(['--no-udp']);
     client.connect(ServerAddress('127.0.0.1', port));
@@ -135,6 +165,32 @@ void main() {
     client.button(Button.BUTTON_LEFT, Action.ACTION_CLICK);
     await printed('Button');
     expect(await movedX(), closeTo(5, 0.001));
+  }, skip: skip);
+
+  test('a macro reaches the server in order', () async {
+    await start();
+    client.connect(ServerAddress('127.0.0.1', port));
+    await connected();
+    final runner = MacroRunner(client);
+    addTearDown(runner.dispose);
+    output.clear();
+    final finished = await runner.run(
+      const Macro(
+        name: 'Youtube',
+        steps: [
+          PressStep(character: 'T', modifiers: [Keys.control]),
+          TextStep('youtube.com'),
+          PressStep(usage: Keys.enter),
+        ],
+      ),
+    );
+    expect(finished, isTrue);
+    client.type('END');
+    await printed('END');
+    final text = output.indexWhere((l) => l.contains('youtube.com'));
+    // A press and a release for each key.
+    expect(output.take(text).where((l) => l.contains('Key')), hasLength(4));
+    expect(output.skip(text).where((l) => l.contains('Key')), hasLength(2));
   }, skip: skip);
 
   test('long text is split and arrives whole', () async {

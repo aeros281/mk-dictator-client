@@ -1,0 +1,61 @@
+import '../input/keys.dart';
+import '../l10n/app_localizations.dart';
+
+/// Keys without a character, in the order offered for a macro step.
+final namedKeys = [
+  Keys.enter,
+  Keys.escape,
+  Keys.tab,
+  Keys.backspace,
+  Keys.delete,
+  Keys.home,
+  Keys.end,
+  Keys.pageUp,
+  Keys.pageDown,
+  Keys.left,
+  Keys.up,
+  Keys.down,
+  Keys.right,
+  Keys.meta,
+  for (var i = 0; i < 12; i++) Keys.f1 + i,
+  Keys.playPause,
+  Keys.previousTrack,
+  Keys.nextTrack,
+  Keys.mute,
+  Keys.volumeDown,
+  Keys.volumeUp,
+  Keys.brightnessDown,
+  Keys.brightnessUp,
+];
+
+/// [platform] is "windows" or "linux", for the name of the Win/Super key.
+String keyName(AppLocalizations l10n, int usage, String platform) =>
+    switch (usage) {
+      Keys.control => 'Ctrl',
+      Keys.shift => 'Shift',
+      Keys.alt => 'Alt',
+      Keys.meta => platform == 'linux' ? 'Super' : 'Win',
+      Keys.enter => 'Enter',
+      Keys.escape => 'Esc',
+      Keys.tab => 'Tab',
+      Keys.backspace => l10n.keyBackspace,
+      Keys.delete => 'Del',
+      Keys.home => 'Home',
+      Keys.end => 'End',
+      Keys.pageUp => 'PgUp',
+      Keys.pageDown => 'PgDn',
+      Keys.left => l10n.keyLeft,
+      Keys.right => l10n.keyRight,
+      Keys.up => l10n.keyUp,
+      Keys.down => l10n.keyDown,
+      Keys.previousTrack => l10n.keyPreviousTrack,
+      Keys.playPause => l10n.keyPlayPause,
+      Keys.nextTrack => l10n.keyNextTrack,
+      Keys.mute => l10n.keyMute,
+      Keys.volumeDown => l10n.keyVolumeDown,
+      Keys.volumeUp => l10n.keyVolumeUp,
+      Keys.brightnessDown => l10n.keyBrightnessDown,
+      Keys.brightnessUp => l10n.keyBrightnessUp,
+      >= Keys.f1 && < Keys.f1 + 12 => 'F${usage - Keys.f1 + 1}',
+      _ => '0x${usage.toRadixString(16)}',
+    };

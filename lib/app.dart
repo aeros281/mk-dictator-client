@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'input/keyboard_controller.dart';
 import 'input/touchpad_recognizer.dart';
 import 'l10n/app_localizations.dart';
+import 'macros/macro_runner.dart';
+import 'macros/macro_store.dart';
 import 'remote/remote_client.dart';
 import 'remote/server_address.dart';
 import 'settings.dart';
@@ -14,11 +16,13 @@ class App extends StatefulWidget {
   const App({
     super.key,
     required this.settings,
+    required this.macros,
     required this.client,
     required this.keepScreenOn,
   });
 
   final Settings settings;
+  final MacroStore macros;
   final RemoteClient client;
   final void Function(bool on) keepScreenOn;
 
@@ -29,6 +33,11 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late final _keyboard = KeyboardController(widget.client);
   late final _touchpad = TouchpadRecognizer(widget.client);
+  late final _macroRunner = MacroRunner(
+    widget.client,
+    // The computer's text no longer matches the live field.
+    onStart: _keyboard.resetLive,
+  );
   late final AppLifecycleListener _lifecycle;
   final _navigator = GlobalKey<NavigatorState>();
   bool _screenOn = false;
@@ -39,6 +48,7 @@ class _AppState extends State<App> {
     _lifecycle = AppLifecycleListener(
       onInactive: () {
         _touchpad.reset();
+        _macroRunner.stop();
         widget.client.releaseAll();
       },
       onHide: widget.client.suspend,
@@ -56,6 +66,8 @@ class _AppState extends State<App> {
     _lifecycle.dispose();
     widget.settings.removeListener(_applySettings);
     widget.client.removeListener(_onClientChanged);
+    _touchpad.reset();
+    _macroRunner.dispose();
     _keyboard.dispose();
     super.dispose();
   }
@@ -69,6 +81,11 @@ class _AppState extends State<App> {
 
   void _onClientChanged() {
     final connected = widget.client.connected;
+    if (!connected) {
+      _touchpad.reset();
+      // The rest must not reach a later session or another computer.
+      _macroRunner.stop();
+    }
     if (connected == _screenOn) return;
     _screenOn = connected;
     widget.keepScreenOn(connected);
@@ -109,6 +126,8 @@ class _AppState extends State<App> {
                 settings: widget.settings,
                 keyboard: _keyboard,
                 touchpad: _touchpad,
+                macros: widget.macros,
+                macroRunner: _macroRunner,
                 onConnect: _connect,
               ),
       ),

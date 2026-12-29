@@ -145,4 +145,139 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get keyDown => 'Xuống';
+
+  @override
+  String get keyPreviousTrack => 'Bài trước';
+
+  @override
+  String get keyPlayPause => 'Phát hoặc tạm dừng';
+
+  @override
+  String get keyNextTrack => 'Bài tiếp theo';
+
+  @override
+  String get keyMute => 'Tắt tiếng';
+
+  @override
+  String get keyVolumeDown => 'Giảm âm lượng';
+
+  @override
+  String get keyVolumeUp => 'Tăng âm lượng';
+
+  @override
+  String get keyBrightnessDown => 'Giảm độ sáng';
+
+  @override
+  String get keyBrightnessUp => 'Tăng độ sáng';
+
+  @override
+  String get macros => 'Macro';
+
+  @override
+  String get macrosHelp =>
+      'Macro gửi nhiều bước chỉ với một lần chạm. Ví dụ: Ctrl + T, rồi “youtube.com”, rồi Enter sẽ mở YouTube trong thẻ trình duyệt mới.';
+
+  @override
+  String get newMacro => 'Macro mới';
+
+  @override
+  String get editMacro => 'Sửa macro';
+
+  @override
+  String editNamed(String name) {
+    return 'Sửa $name';
+  }
+
+  @override
+  String get macroNotSent => 'Macro chưa chạy xong. Hãy kiểm tra kết nối.';
+
+  @override
+  String get macroName => 'Tên';
+
+  @override
+  String get macroNameMissing => 'Nhập tên';
+
+  @override
+  String get macroIcon => 'Chọn biểu tượng';
+
+  @override
+  String get macroSteps => 'Các bước';
+
+  @override
+  String get macroStepsMissing => 'Thêm ít nhất một bước';
+
+  @override
+  String get stepPress => 'Nhấn phím';
+
+  @override
+  String get stepText => 'Gõ văn bản';
+
+  @override
+  String get stepKey => 'Phím';
+
+  @override
+  String get stepOneCharacter => 'Một ký tự';
+
+  @override
+  String get stepCharacter => 'Ký tự';
+
+  @override
+  String get stepCharacterMissing => 'Nhập một ký tự';
+
+  @override
+  String get stepCharacterNoKey =>
+      'Không dùng được với Ctrl, Shift, Alt hoặc Win';
+
+  @override
+  String get stepTextLabel => 'Văn bản cần gõ';
+
+  @override
+  String get stepTextMissing => 'Nhập văn bản';
+
+  @override
+  String get stepRemove => 'Xóa bước';
+
+  @override
+  String get stepMove => 'Di chuyển bước';
+
+  @override
+  String get macroPrivacy =>
+      'Macro được lưu trên điện thoại này và không được mã hóa. Đừng đặt mật khẩu trong macro.';
+
+  @override
+  String get save => 'Lưu';
+
+  @override
+  String get delete => 'Xóa';
+
+  @override
+  String get cancel => 'Hủy';
+
+  @override
+  String get discard => 'Bỏ';
+
+  @override
+  String get macroDeleteQuestion => 'Xóa macro này?';
+
+  @override
+  String get macroDiscardQuestion => 'Bỏ các thay đổi?';
+
+  @override
+  String get iconSearch => 'Tìm biểu tượng, ví dụ Netflix';
+
+  @override
+  String get iconLetter => 'Chữ cái đầu';
+
+  @override
+  String get iconGeneral => 'Chung';
+
+  @override
+  String get iconBrands => 'Thương hiệu';
+
+  @override
+  String get iconNone => 'Không tìm thấy biểu tượng';
+
+  @override
+  String get iconCredits =>
+      'Biểu tượng thương hiệu từ Simple Icons và Bootstrap Icons. Logo là nhãn hiệu của chủ sở hữu tương ứng.';
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../input/keyboard_controller.dart';
 import '../input/keys.dart';
 import '../l10n/app_localizations.dart';
+import 'key_names.dart';
 
 class KeyboardPanel extends StatefulWidget {
   const KeyboardPanel({
@@ -64,17 +65,12 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
           builder: (context, _) => Wrap(
             spacing: 8,
             children: [
-              for (final (label, usage) in [
-                ('Ctrl', Keys.control),
-                ('Shift', Keys.shift),
-                ('Alt', Keys.alt),
-                (widget.platform == 'linux' ? 'Super' : 'Win', Keys.meta),
-              ])
+              for (final usage in Keys.modifiers)
                 // Holding it presses the key by itself, to open the menu.
                 GestureDetector(
                   onLongPress: () => _keyboard.tapKey(usage),
                   child: FilterChip(
-                    label: Text(label),
+                    label: Text(keyName(l10n, usage, widget.platform)),
                     showCheckmark: false,
                     selected: _keyboard.isActive(usage),
                     onSelected: (_) => _keyboard.toggleModifier(usage),
@@ -128,6 +124,59 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
             ),
           ],
         ),
+        const SizedBox(height: 16),
+        _KeyRows(
+          perRow: 6,
+          children: [
+            for (var i = 0; i < 12; i++)
+              _KeyButton(
+                _keyboard,
+                Keys.f1 + i,
+                text: 'F${i + 1}',
+                compact: true,
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _KeyRows(
+          perRow: 4,
+          children: [
+            for (final (usage, icon, text, repeats) in [
+              (
+                Keys.previousTrack,
+                Icons.skip_previous,
+                l10n.keyPreviousTrack,
+                false,
+              ),
+              (Keys.playPause, Icons.play_arrow, l10n.keyPlayPause, false),
+              (Keys.nextTrack, Icons.skip_next, l10n.keyNextTrack, false),
+              (Keys.mute, Icons.volume_off, l10n.keyMute, false),
+              (Keys.volumeDown, Icons.volume_down, l10n.keyVolumeDown, true),
+              (Keys.volumeUp, Icons.volume_up, l10n.keyVolumeUp, true),
+              (
+                Keys.brightnessDown,
+                Icons.brightness_low,
+                l10n.keyBrightnessDown,
+                true,
+              ),
+              (
+                Keys.brightnessUp,
+                Icons.brightness_high,
+                l10n.keyBrightnessUp,
+                true,
+              ),
+            ])
+              _KeyButton(
+                _keyboard,
+                usage,
+                icon: icon,
+                text: text,
+                system: true,
+                repeats: repeats,
+                compact: true,
+              ),
+          ],
+        ),
         const SizedBox(height: 20),
         TextField(
           controller: _keyboard.batch,
@@ -164,14 +213,62 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
   }
 }
 
+/// Keys of equal width: two rows, or one where there is room.
+class _KeyRows extends StatelessWidget {
+  const _KeyRows({required this.perRow, required this.children});
+
+  static const _oneRowWidth = 560.0;
+
+  /// Half the number of keys.
+  final int perRow;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final count = constraints.maxWidth >= _oneRowWidth
+          ? children.length
+          : perRow;
+      return Column(
+        spacing: 8,
+        children: [
+          for (var i = 0; i < children.length; i += count)
+            Row(
+              spacing: 6,
+              children: [
+                for (final key in children.skip(i).take(count))
+                  Expanded(child: key),
+              ],
+            ),
+        ],
+      );
+    },
+  );
+}
+
 /// Clicks once when tapped and repeats while held, like a real keyboard.
 class _KeyButton extends StatefulWidget {
-  const _KeyButton(this.keyboard, this.usage, {required this.text, this.icon});
+  const _KeyButton(
+    this.keyboard,
+    this.usage, {
+    required this.text,
+    this.icon,
+    this.system = false,
+    this.repeats = true,
+    this.compact = false,
+  });
 
   final KeyboardController keyboard;
   final int usage;
   final String text;
   final IconData? icon;
+
+  /// Media and brightness keys, which leave the typed text alone.
+  final bool system;
+  final bool repeats;
+
+  /// Takes the width it is given instead of asking for its own.
+  final bool compact;
 
   @override
   State<_KeyButton> createState() => _KeyButtonState();
@@ -181,6 +278,10 @@ class _KeyButtonState extends State<_KeyButton> {
   Timer? _repeat;
 
   void _click() {
+    if (widget.system) {
+      widget.keyboard.tapSystemKey(widget.usage);
+      return;
+    }
     widget.keyboard.tapKey(widget.usage);
     // The computer's text no longer matches the live field.
     widget.keyboard.resetLive();
@@ -201,19 +302,22 @@ class _KeyButtonState extends State<_KeyButton> {
   Widget build(BuildContext context) {
     final icon = widget.icon;
     return GestureDetector(
-      onLongPressStart: (_) {
-        _click();
-        _repeat = Timer.periodic(
-          const Duration(milliseconds: 50),
-          (_) => _click(),
-        );
-      },
-      onLongPressEnd: (_) => _stop(),
-      onLongPressCancel: _stop,
+      onLongPressStart: !widget.repeats
+          ? null
+          : (_) {
+              _click();
+              _repeat = Timer.periodic(
+                const Duration(milliseconds: 50),
+                (_) => _click(),
+              );
+            },
+      // Any handler here would swallow a long press of a key without repeat.
+      onLongPressEnd: widget.repeats ? (_) => _stop() : null,
+      onLongPressCancel: widget.repeats ? _stop : null,
       child: FilledButton.tonal(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(56, 44),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          minimumSize: Size(widget.compact ? 0 : 56, 44),
+          padding: EdgeInsets.symmetric(horizontal: widget.compact ? 2 : 12),
         ),
         onPressed: _click,
         child: icon == null
