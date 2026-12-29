@@ -1,17 +1,19 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
-void main() {
-  runApp(const MainApp());
-}
+import 'app.dart';
+import 'remote/remote_client.dart';
+import 'settings.dart';
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'MK Dictator',
-      home: Scaffold(body: Center(child: Text('MK Dictator'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final settings = Settings(await SharedPreferences.getInstance());
+  runApp(
+    App(
+      settings: settings,
+      client: RemoteClient(useUdp: settings.useUdp),
+      keepScreenOn: (on) => WakelockPlus.toggle(enable: on),
+    ),
+  );
 }
