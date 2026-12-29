@@ -101,7 +101,7 @@ class _PadState extends State<_Pad> {
           onPointerDown: (e) =>
               pad.down(e.pointer, e.position.dx, e.position.dy, e.timeStamp),
           onPointerMove: (e) =>
-              pad.move(e.pointer, e.position.dx, e.position.dy),
+              pad.move(e.pointer, e.position.dx, e.position.dy, e.timeStamp),
           onPointerUp: (e) => pad.up(e.pointer, e.timeStamp),
           onPointerCancel: (e) => pad.cancel(e.pointer),
           child: DecoratedBox(

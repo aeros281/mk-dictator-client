@@ -11,7 +11,8 @@ class FakeSink implements InputSink {
     return taken;
   }
 
-  static String _n(double v) => v.toStringAsFixed(2);
+  static String _n(double v) =>
+      v.toStringAsFixed(2).replaceFirst(RegExp(r'^-(?=0\.00$)'), '');
 
   @override
   void moveBy(double dx, double dy) => log.add('move ${_n(dx)} ${_n(dy)}');

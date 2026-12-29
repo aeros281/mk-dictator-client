@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'input_sink.dart';
+import 'scroll_motion.dart';
 
 /// Turns raw touches into pointer motion, clicks, drags and scrolling.
 ///
@@ -11,9 +12,10 @@ class TouchpadRecognizer {
   static const tapTime = Duration(milliseconds: 220);
   static const tapSlop = 8.0;
   static const doubleTapTime = Duration(milliseconds: 250);
-  static const pixelsPerNotch = 40.0;
+  static const pixelsPerNotch = 25.0;
 
   final InputSink _sink;
+  late final _scroll = ScrollMotion(_sink);
   double speed = 1.6;
   bool reverseScroll = false;
 
@@ -24,18 +26,21 @@ class TouchpadRecognizer {
   void down(int finger, double x, double y, Duration time) {
     _fingers[finger] = (x, y);
     final gesture = _gesture;
+    final caught = _scroll.gliding;
+    if (caught) _scroll.stop();
     if (gesture == null) {
       final lastTap = _lastTap;
       _gesture = _Gesture(
         time,
         mayDrag: lastTap != null && time - lastTap < doubleTapTime,
+        caught: caught,
       );
     } else {
       gesture.most = math.max(gesture.most, _fingers.length);
     }
   }
 
-  void move(int finger, double x, double y) {
+  void move(int finger, double x, double y, Duration time) {
     final last = _fingers[finger];
     final gesture = _gesture;
     if (last == null || gesture == null) return;
@@ -45,11 +50,15 @@ class TouchpadRecognizer {
     gesture.travel += math.sqrt(dx * dx + dy * dy);
 
     if (_fingers.length >= 2) {
+      gesture.heldX += dx;
+      gesture.heldY += dy;
       if (gesture.travel <= tapSlop) return;
       gesture.scrolled = true;
       // Each finger reports separately, so each contributes its share.
       final scale = (reverseScroll ? 1 : -1) / pixelsPerNotch / _fingers.length;
-      _sink.scroll(dx * scale, dy * scale);
+      // Includes what was held back while it could still be a tap.
+      _scroll.add(gesture.heldX * scale, gesture.heldY * scale, time);
+      gesture.heldX = gesture.heldY = 0;
     } else if (gesture.most == 1) {
       if (gesture.mayDrag && !gesture.dragging && gesture.travel > tapSlop) {
         gesture.dragging = true;
@@ -65,8 +74,10 @@ class TouchpadRecognizer {
   /// The system took the touch: release a drag, but never click.
   void cancel(int finger) => _lift(finger, null);
 
-  /// Cancels every touch, for example when the pad is resized by a fold.
+  /// Cancels every touch and any glide, for example when the pad is resized by
+  /// a fold.
   void reset() {
+    _scroll.stop();
     for (final finger in _fingers.keys.toList()) {
       cancel(finger);
     }
@@ -75,14 +86,19 @@ class TouchpadRecognizer {
   void _lift(int finger, Duration? time) {
     final gesture = _gesture;
     if (_fingers.remove(finger) == null || gesture == null) return;
-    if (time == null) gesture.cancelled = true;
+    if (time == null) {
+      gesture.cancelled = true;
+      _scroll.stop();
+    } else if (_fingers.length < 2) {
+      _scroll.release(time);
+    }
     if (_fingers.isNotEmpty) return;
     _gesture = null;
 
-    if (gesture.scrolled) _sink.scroll(0, 0, finish: true);
     if (gesture.dragging) {
       _sink.button(Button.BUTTON_LEFT, Action.ACTION_RELEASE);
     } else if (!gesture.scrolled &&
+        !gesture.caught &&
         !gesture.cancelled &&
         time! - gesture.start < tapTime &&
         gesture.travel <= tapSlop * gesture.most) {
@@ -97,13 +113,19 @@ class TouchpadRecognizer {
 }
 
 class _Gesture {
-  _Gesture(this.start, {required this.mayDrag});
+  _Gesture(this.start, {required this.mayDrag, required this.caught});
 
   final Duration start;
 
   /// It began right after a tap.
   final bool mayDrag;
+
+  /// It stopped a gliding scroll, so it is not a tap.
+  final bool caught;
   double travel = 0;
+
+  /// Two-finger movement not yet scrolled.
+  double heldX = 0, heldY = 0;
   int most = 1;
   bool dragging = false;
   bool scrolled = false;
