@@ -1,0 +1,9 @@
+<!-- Source of the launcher icon. Coordinates match the 108 x 108 adaptive icon
+     in android/app/src/main/res/drawable/ic_launcher_*.xml: keep them in step. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512">
+  <title>MK Dictator</title>
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#3F51B5"/>
+  <path fill="#B3BCEB" d="M40,32h28a10,10 0,0 1,10 10v26a10,10 0,0 1,-10 10h-28a10,10 0,0 1,-10 -10v-26a10,10 0,0 1,10 -10z"/>
+  <path fill="#FFFFFF" d="M42,34h24a7,7 0,0 1,7 7v22a7,7 0,0 1,-7 7h-24a7,7 0,0 1,-7 -7v-22a7,7 0,0 1,7 -7z"/>
+  <path fill="#303F9F" d="M46.5,38.5v24l5.6,-5.2l3.9,8.4l4.2,-2l-3.9,-8.2h7.7z"/>
+</svg>
