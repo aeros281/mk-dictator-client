@@ -33,6 +33,8 @@
   "notSent": "Chưa kết nối. Văn bản được giữ lại.",
   "pointerSpeed": "Tốc độ con trỏ",
   "speedValue": "{speed}×",
+  "acceleration": "Tăng tốc con trỏ",
+  "accelerationHelp": "Vuốt nhanh thì con trỏ đi xa hơn",
   "reverseScroll": "Đảo chiều cuộn",
   "reverseScrollHelp": "Khi tắt: nội dung di chuyển theo ngón tay",
   "useUdp": "Di chuyển con trỏ nhanh (UDP)",

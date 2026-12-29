@@ -36,6 +36,8 @@
   "pointerSpeed": "Pointer speed",
   "speedValue": "{speed}×",
   "@speedValue": {"placeholders": {"speed": {"type": "String"}}},
+  "acceleration": "Pointer acceleration",
+  "accelerationHelp": "Fast swipes move the pointer further",
   "reverseScroll": "Reverse scrolling",
   "reverseScrollHelp": "Off: content follows your fingers",
   "useUdp": "Fast pointer motion (UDP)",

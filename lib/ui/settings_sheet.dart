@@ -32,6 +32,12 @@ class SettingsSheet extends StatelessWidget {
               onChanged: (value) => settings.speed = value,
             ),
             SwitchListTile(
+              title: Text(l10n.acceleration),
+              subtitle: Text(l10n.accelerationHelp),
+              value: settings.acceleration,
+              onChanged: (value) => settings.acceleration = value,
+            ),
+            SwitchListTile(
               title: Text(l10n.reverseScroll),
               subtitle: Text(l10n.reverseScrollHelp),
               value: settings.reverseScroll,

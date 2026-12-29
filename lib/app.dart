@@ -75,6 +75,7 @@ class _AppState extends State<App> {
   void _applySettings() {
     _touchpad
       ..speed = widget.settings.speed
+      ..acceleration = widget.settings.acceleration
       ..reverseScroll = widget.settings.reverseScroll;
     widget.client.useUdp = widget.settings.useUdp;
   }

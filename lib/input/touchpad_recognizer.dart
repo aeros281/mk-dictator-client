@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'input_sink.dart';
+import 'pointer_acceleration.dart';
 import 'scroll_motion.dart';
 
 /// Turns raw touches into pointer motion, clicks, drags and scrolling.
@@ -17,6 +18,7 @@ class TouchpadRecognizer {
   final InputSink _sink;
   late final _scroll = ScrollMotion(_sink);
   double speed = 1.6;
+  bool acceleration = false;
   bool reverseScroll = false;
 
   final _fingers = <int, (double, double)>{};
@@ -64,7 +66,8 @@ class TouchpadRecognizer {
         gesture.dragging = true;
         _sink.button(Button.BUTTON_LEFT, Action.ACTION_PRESS);
       }
-      _sink.moveBy(dx * speed, dy * speed);
+      final gain = acceleration ? gesture.pointer.add(dx, dy, time) : 1.0;
+      _sink.moveBy(dx * speed * gain, dy * speed * gain);
     }
     // A finger left over from a scroll does nothing, so the pointer stays put.
   }
@@ -122,6 +125,7 @@ class _Gesture {
 
   /// It stopped a gliding scroll, so it is not a tap.
   final bool caught;
+  final pointer = PointerAcceleration();
   double travel = 0;
 
   /// Two-finger movement not yet scrolled.

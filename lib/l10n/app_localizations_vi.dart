@@ -119,6 +119,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get acceleration => 'Tăng tốc con trỏ';
+
+  @override
+  String get accelerationHelp => 'Vuốt nhanh thì con trỏ đi xa hơn';
+
+  @override
   String get reverseScroll => 'Đảo chiều cuộn';
 
   @override

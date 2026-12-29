@@ -30,6 +30,7 @@ Values from the web client, to tune on a real phone:
 | Scroll distance per wheel notch | 25 px (web client: 40) |
 | Scroll acceleration | 1x up to 150 px/s, rising to 2x at 1200 px/s |
 | Pointer speed | 0.5x to 4x, default 1.6x |
+| Pointer acceleration (setting, off by default) | 1x up to 150 px/s, rising to 2.5x at 1200 px/s, on top of the pointer speed |
 | Glide after a flick: time constant | 500 ms |
 
 The web client's behaviour, as a reference:

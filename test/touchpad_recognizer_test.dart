@@ -25,6 +25,37 @@ void main() {
     expect(sink.log, ['move 1.00 -2.00']);
   });
 
+  /// Pointer distance per finger distance for a steady swipe.
+  double gainOf(double step) {
+    pad.down(1, 0, 0, ms(0));
+    for (var i = 1; i <= 20; i++) {
+      pad.move(1, i * step, 0, ms(i * 16));
+    }
+    pad.up(1, ms(1000));
+    return double.parse(sink.take().last.split(' ')[1]) / step / pad.speed;
+  }
+
+  test('acceleration is off unless chosen', () {
+    expect(gainOf(30), closeTo(1, 0.01));
+  });
+
+  test('acceleration speeds up fast movement only', () {
+    pad.acceleration = true;
+    expect(gainOf(2), closeTo(1, 0.01)); // 125 px/s
+    expect(gainOf(10.8), closeTo(1.75, 0.01)); // 675 px/s
+    expect(gainOf(30), closeTo(2.5, 0.01)); // 1875 px/s
+  });
+
+  test('acceleration does not carry over a rest', () {
+    pad.acceleration = true;
+    pad.down(1, 0, 0, ms(0));
+    pad.move(1, 30, 0, ms(16));
+    pad.move(1, 60, 0, ms(32));
+    sink.take();
+    pad.move(1, 61, 0, ms(200));
+    expect(sink.log, ['move 2.00 0.00']);
+  });
+
   test('tap clicks, long press and long travel do not', () {
     tap(0);
     expect(sink.take(), ['left click']);

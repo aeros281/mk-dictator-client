@@ -30,6 +30,12 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get acceleration => _prefs.getBool('acceleration') ?? false;
+  set acceleration(bool value) {
+    _prefs.setBool('acceleration', value);
+    notifyListeners();
+  }
+
   bool get reverseScroll => _prefs.getBool('reverseScroll') ?? false;
   set reverseScroll(bool value) {
     _prefs.setBool('reverseScroll', value);

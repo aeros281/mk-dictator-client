@@ -13,6 +13,7 @@
 - Buttons for F1 to F12, media, volume and brightness.
 - **Macros**, in a tab next to the touchpad and keyboard: named steps sent with one tap, for example Ctrl + T, "youtube.com", Enter as "Youtube". A step is one character or key, with or without modifiers, or a longer text.
 - **Icons for macros** from an open source SVG set that includes common brands.
+- An option for **pointer acceleration**.
 
 ## Decided for the app
 
@@ -41,7 +42,7 @@ These shape the app and are not open here:
 - Modifiers (Ctrl, Shift, Alt, Win) and keys missing from phone keyboards: Esc, Tab, Delete, Home, End, arrows, F1 to F12, media, volume, brightness
 - Enter an address by hand when scanning is not possible
 - Remember the last server; reconnect automatically
-- Pointer speed, scroll direction and UDP settings
+- Pointer speed, pointer acceleration, scroll direction and UDP settings
 
 ## Proposed, not confirmed
 

@@ -293,6 +293,18 @@ abstract class AppLocalizations {
   /// **'{speed}×'**
   String speedValue(String speed);
 
+  /// No description provided for @acceleration.
+  ///
+  /// In en, this message translates to:
+  /// **'Pointer acceleration'**
+  String get acceleration;
+
+  /// No description provided for @accelerationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast swipes move the pointer further'**
+  String get accelerationHelp;
+
   /// No description provided for @reverseScroll.
   ///
   /// In en, this message translates to:

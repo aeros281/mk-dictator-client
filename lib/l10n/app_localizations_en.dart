@@ -119,6 +119,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get acceleration => 'Pointer acceleration';
+
+  @override
+  String get accelerationHelp => 'Fast swipes move the pointer further';
+
+  @override
   String get reverseScroll => 'Reverse scrolling';
 
   @override
