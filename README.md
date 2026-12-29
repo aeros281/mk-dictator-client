@@ -2,7 +2,7 @@
 
 A phone app that controls a computer's mouse and keyboard through the [mk-dictator server](../mk-dictator/README.md).
 
-**Status: empty app.** The Android project is set up, but no features are built yet. See [the open questions](docs/OPEN_QUESTIONS.md).
+Android only for now, in English and Vietnamese, with layouts for foldable phones. Start the server on the computer, then scan its QR code or type its address. The connection is not encrypted, so use it on trusted networks only.
 
 ```sh
 flutter run

@@ -166,6 +166,25 @@ void main() {
     expect(sink.log, ['type -0 "abc"']);
   });
 
+  testWidgets('folding while typing opens the keyboard tab', (tester) async {
+    await show(tester, unfolded);
+    await tester.showKeyboard(live);
+    resize(tester, cover);
+    await tester.pumpAndSettle();
+    expect(live, findsOneWidget);
+    expect(pad, findsNothing);
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.text('Touchpad'));
+    await tester.pumpAndSettle();
+    expect(pad, findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('live typing turns autocorrect off', (tester) async {
+    await show(tester, unfolded);
+    expect(tester.widget<TextField>(live).autocorrect, isFalse);
+  });
+
   testWidgets('folding during a drag releases the button without a click', (
     tester,
   ) async {

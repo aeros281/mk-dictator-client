@@ -47,6 +47,8 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
           controller: _keyboard.live,
           // The keyboard app must not learn what may be a password.
           enableIMEPersonalizedLearning: false,
+          // It would rewrite commands and passwords that were already sent.
+          autocorrect: false,
           textInputAction: TextInputAction.send,
           onEditingComplete: _keyboard.enter, // Keeps the focus.
           decoration: InputDecoration(

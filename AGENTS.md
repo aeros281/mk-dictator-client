@@ -2,7 +2,22 @@
 
 A Flutter app that turns a phone into a touchpad and keyboard for a computer running the mk-dictator server (Rust, Windows and Linux/Wayland).
 
-**Status: empty app.** The Android project exists (`com.anhtran.mkdictator`), with no features yet. Discuss and settle the relevant [open questions](docs/OPEN_QUESTIONS.md) with the user before building features.
+**Status: first version built.** Tested on a foldable emulator against the server's dry-run mode, not yet on a real phone. Settle new [open questions](docs/OPEN_QUESTIONS.md) with the user before building on them.
+
+```sh
+flutter analyze
+flutter test       # also runs ../mk-dictator in dry-run mode if it is built
+flutter gen-l10n   # after editing lib/l10n/*.arb (keep English and Vietnamese in step)
+```
+
+To regenerate `lib/gen` after a schema change (needs `protoc`):
+
+```sh
+dart pub global activate protoc_plugin 25.1.0
+protoc --dart_out=lib/gen -I proto proto/mkdictator/v1/input.proto
+```
+
+An emulator reaches a server on the same PC at `10.0.2.2`.
 
 ## Server repository
 
@@ -35,6 +50,6 @@ As of 2026-12-29 the URL and QR code output is on the server branch `feat/lan-ur
 - [Requirements](docs/REQUIREMENTS.md): what the user asked for, and what is only proposed
 - [Protocol for this client](docs/PROTOCOL.md): connection, events, pitfalls
 - [Proposed design](docs/DESIGN.md): structure, gestures, typing, testing
-- [Open questions](docs/OPEN_QUESTIONS.md): decisions needed before building features
+- [Open questions](docs/OPEN_QUESTIONS.md): decisions still to make
 
 When a question is settled, move the decision into the relevant doc and remove it from the open list.

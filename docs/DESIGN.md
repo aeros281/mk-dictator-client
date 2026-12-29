@@ -1,6 +1,6 @@
-# Proposed design
+# Design
 
-A starting point for discussion. Nothing here has been built or tested in Flutter.
+Built as described and tested on an emulator. Gesture values, latency and Vietnamese keyboards still need a real phone.
 
 ## Structure
 
@@ -51,6 +51,8 @@ Count Unicode code points, not UTF-16 units, or an emoji produces too many Backs
 
 Backspace in an empty field gives no text change. A common solution is to keep an invisible placeholder character in the field and restore it after each deletion.
 
+Autocorrect is off for live typing: on Enter it rewrote "ls" to "LSU" on the test emulator.
+
 **Modifiers** are one-shot in the web client: tap Ctrl, type "c", and Ctrl clears. Characters are mapped to keys for this, assuming a US layout.
 
 **Batch**: a multi-line field, a Send button and an optional "press Enter after". Clear the field only once the message has been handed to an open connection.
@@ -65,8 +67,11 @@ Backspace in an empty field gives no text change. A common solution is to keep a
 
 The Android manifest already handles these size changes without restarting the activity. Keep its `configChanges` list.
 
+Code: `ControlArrangement.choose` in `lib/ui/control_layout.dart` picks the layout.
+
 ## Connection and app lifecycle
 
+- A UDP datagram is never acknowledged, so the app cannot tell that UDP is blocked. The settings text describes the symptom: clicks work but the pointer does not move.
 - Reconnect with increasing delays (the web client uses 0.5 to 5 seconds). Every reconnect is a new session.
 - When the app goes to the background, send `ReleaseAll`; on return, check the connection. The OS may suspend the app, and the server disconnects it after 10 seconds.
 - Consider keeping the screen on while connected.

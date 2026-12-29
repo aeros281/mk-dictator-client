@@ -85,21 +85,41 @@ class _ControlLayoutState extends State<ControlLayout>
     with SingleTickerProviderStateMixin {
   late final _tabs = TabController(length: 2, vsync: this);
 
+  int _shownTab = 0;
+
   // Global keys move the panes between arrangements with their state.
   final _touchpadKey = GlobalKey();
   final _keyboardKey = GlobalKey();
+  final _keyboardFocus = FocusNode(
+    canRequestFocus: false,
+    skipTraversal: true,
+    debugLabel: 'keyboard pane',
+  );
 
   @override
   void initState() {
     super.initState();
     _tabs.addListener(() {
+      if (_tabs.index == _shownTab) return;
       if (_tabs.index == 0) FocusManager.instance.primaryFocus?.unfocus();
-      setState(() {});
+      setState(() => _shownTab = _tabs.index);
     });
   }
 
   @override
+  void didUpdateWidget(ControlLayout oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Folded while typing: keep showing what the user is typing into.
+    if (widget.arrangement is Tabs &&
+        oldWidget.arrangement is! Tabs &&
+        _keyboardFocus.hasFocus) {
+      _tabs.index = 1;
+    }
+  }
+
+  @override
   void dispose() {
+    _keyboardFocus.dispose();
     _tabs.dispose();
     super.dispose();
   }
@@ -107,7 +127,11 @@ class _ControlLayoutState extends State<ControlLayout>
   @override
   Widget build(BuildContext context) {
     final touchpad = KeyedSubtree(key: _touchpadKey, child: widget.touchpad);
-    final keyboard = KeyedSubtree(key: _keyboardKey, child: widget.keyboard);
+    final keyboard = Focus(
+      key: _keyboardKey,
+      focusNode: _keyboardFocus,
+      child: widget.keyboard,
+    );
     return switch (widget.arrangement) {
       Tabs() => Column(
         children: [
